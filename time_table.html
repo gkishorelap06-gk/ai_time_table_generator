@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Timetable Generator - Login</title>
+  <link rel="stylesheet" href="time_table.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  
+</head>
+
+<body>
+  <div class="container">
+    <!-- Login Page -->
+    <div class="page active" id="loginPage">
+      <div class="header">
+        <h1>Smart Timetable Generator</h1>
+      </div>
+      <div class="form-container">
+        <div id="loginMessage" class="message"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter your username" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn">Login</button>
+        </form>
+        <div class="links">
+          <a href="#" onclick="showPage('forgotPage')">Forgot Password?</a>
+          <a href="#" onclick="showPage('signupPage')">Sign Up</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign Up Page -->
+    <div class="page" id="signupPage">
+      <div class="header">
+        <h1>Create Account</h1>
+      </div>
+      <div class="form-container">
+        <div id="signupMessage" class="message"></div>
+        <form id="signupForm">
+          <div class="form-group">
+            <label for="signupName">Full Name</label>
+            <input type="text" id="signupName" placeholder="Enter your full name" required>
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" placeholder="Enter your email" required>
+          </div>
+          <div class="form-group">
+            <label for="signupUsername">Username</label>
+            <input type="text" id="signupUsername" placeholder="Choose a username" required>
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" placeholder="Create a password" required>
+          </div>
+          <div class="form-group">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required>
+          </div>
+          <button type="submit" class="btn">Create Account</button>
+        </form>
+        <div class="back-link">
+          <a href="#" onclick="showPage('loginPage')">← Back to Login</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forgot Password Page -->
+    <div class="page" id="forgotPage">
+      <div class="header">
+        <h1>Reset Password</h1>
+      </div>
+      <div class="form-container">
+        <div id="forgotMessage" class="message"></div>
+        <form id="forgotForm">
+          <div class="form-group">
+            <label for="forgotEmail">Email Address</label>
+            <input type="email" id="forgotEmail" placeholder="Enter your email address" required>
+          </div>
+          <button type="submit" class="btn">Reset Password</button>
+        </form>
+        <div class="back-link">
+          <a href="#" onclick="showPage('loginPage')">← Back to Login</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timetable Generator Page (initially hidden) -->
+    <div class="page" id="timetablePage">
+      <div class="header">
+        <h1>Smart Timetable Generator</h1>
+      </div>
+      <div class="form-container">
+        <div class="instructions">
+          <h2>How to Use:</h2>
+          <ol>
+            <li>Upload an Excel file with your subjects and rooms (see format below)</li>
+            <li>The system will generate a timetable based on your data</li>
+            <li>Each day will be assigned one room for all classes (except labs)</li>
+            <li>Lunch break is from 12:10 to 1:00 PM</li>
+            <li>Download your timetable as JSON or PDF</li>
+            <li>Hover over any cell to edit subject or assign alternative staff</li>
+          </ol>
+          
+          <div class="file-format">
+            <strong>Excel File Format:</strong><br>
+            - First column: Subject names<br>
+            - Second column: Room numbers<br>
+            - Example row: "Mathematics, Room 101"
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="fileInput">Upload Subjects and Rooms (Excel):</label>
+          <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" />
+        </div>
+        <button id="generateBtn" class="btn">Generate Timetable</button>
+        
+        <div class="timetable-container">
+          <h2>Generated Timetable</h2>
+          <div id="timetable"></div>
+        </div>
+        
+        <div class="download-buttons">
+          <button id="downloadJsonBtn" class="btn">Download as JSON</button>
+          <button id="downloadPdfBtn" class="btn">Download as PDF</button>
+        </div>
+        
+        <div class="back-link">
+          <a href="#" onclick="logout()">← Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Panel (hidden by default) -->
+  <div class="edit-overlay" id="editOverlay"></div>
+  <div class="edit-panel" id="editPanel">
+    <span class="close-btn" onclick="closeEditPanel()">&times;</span>
+    <h3>Edit Class Details</h3>
+    
+    <div class="cell-info" id="cellInfo">
+      Day: Monday<br>
+      Time: 9:10-10:10AM
+    </div>
+    
+    <div class="form-group">
+      <label for="editSubject">Subject:</label>
+      <input type="text" id="editSubject" placeholder="Enter subject">
+    </div>
+    
+    <div class="form-group">
+      <label for="editRoom">Room:</label>
+      <input type="text" id="editRoom" placeholder="Enter room">
+    </div>
+    
+    <div class="form-group">
+      <label>Assigned Staff:</label>
+      <div class="current-staff" id="currentStaff">Prof. Johnson</div>
+      
+      <div class="absent-toggle">
+        <input type="checkbox" id="staffAbsent">
+        <label for="staffAbsent">Staff is absent</label>
+      </div>
+      
+      <div id="alternativeStaffSection" style="display: none;">
+        <label>Select Alternative Staff:</label>
+        <div class="staff-options" id="staffOptions">
+          <!-- Staff options will be populated here -->
+        </div>
+      </div>
+    </div>
+    
+    <div class="edit-actions">
+      <button class="btn" onclick="saveCellChanges()">Save Changes</button>
+      <button class="btn" style="background: #95a5a6;" onclick="closeEditPanel()">Cancel</button>
+    </div>
+  </div>
+  <script src="time_table.js"></script>
+</body>
+</html>
